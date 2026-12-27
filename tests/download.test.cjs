@@ -168,6 +168,10 @@ test('filenames preserve dots and saved types follow the response MIME', async (
     { kind: 'video', mime: 'video/quicktime', name: 'movie.mp4', expected: 'movie.mov' },
     { kind: 'audio', mime: 'audio/mpeg', name: 'recording.ogg', expected: 'recording.mp3' },
     { kind: 'image', mime: 'image/png', name: 'photo.jpeg', expected: 'photo.png' },
+    { kind: 'video', mime: 'video/mp4', name: 'CON.mp4', expected: '_CON.mp4' },
+    { kind: 'audio', mime: 'audio/mpeg', name: 'lpt1. ', expected: '_lpt1.mp3' },
+    { kind: 'image', mime: 'image/png', name: 'photo.png. ', expected: 'photo.png' },
+    { kind: 'image', mime: 'image/png', name: '🌈'.repeat(100) + '.png', expected: '🌈'.repeat(59) + '.png' },
     { kind: 'image', mime: 'image/tiff', name: 'scan.tiff', expected: 'scan.tiff' },
   ]) {
     page = await openPage(browser);
