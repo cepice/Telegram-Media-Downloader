@@ -375,12 +375,26 @@
       }
     }
     name = (name || hashCode(url).toString(36)).replace(/[\x00-\x1f\x7f<>:"/\\|?*]/g, "_");
+    name = name.replace(/[. ]+$/, "") || hashCode(url).toString(36);
+    if (/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i.test(name)) name = "_" + name;
     const allowed = extensions[mime?.toLowerCase()] || (mime ? null :
       (kind === "video" ? ["mp4"] : kind === "audio" ? ["ogg"] : ["jpg"]));
     const dot = name.lastIndexOf(".");
-    if (!allowed) return dot > 0 ? name : name + ".bin";
-    if (dot > 0 && allowed.includes(name.slice(dot + 1).toLowerCase())) return name;
-    return (dot > 0 ? name.slice(0, dot) : name) + "." + allowed[0];
+    const original = dot > 0 ? name.slice(dot + 1) : "";
+    const ext = allowed
+      ? (allowed.includes(original.toLowerCase()) ? original : allowed[0])
+      : (original && original.length <= 16 ? original : "bin");
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    // Keep room for the extension, without splitting a Unicode code point.
+    const encoder = new TextEncoder();
+    let remaining = 240 - encoder.encode("." + ext).length;
+    let short = "";
+    for (const char of stem) {
+      remaining -= encoder.encode(char).length;
+      if (remaining < 0) break;
+      short += char;
+    }
+    return short + "." + ext;
   };
   const saveMediaBlob = (blob, fileName) => {
     const url = URL.createObjectURL(blob);
